@@ -1,0 +1,70 @@
+// Paste this into https://dbdiagram.io/d  then Export -> PNG
+
+Table dim_user {
+  user_key int [pk]
+  user_id varchar [unique]
+  country varchar
+}
+
+Table dim_source {
+  source_key int [pk]
+  source_name varchar [unique]
+}
+
+Table dim_device {
+  device_key int [pk]
+  device_name varchar [unique]
+}
+
+Table dim_date {
+  date_key int [pk, note: 'YYYYMMDD']
+  full_date date
+  day_name varchar
+  day_of_week int
+  week_no int
+  month_no int
+  month_name varchar
+  year_no int
+}
+
+Table dim_page {
+  page_key int [pk]
+  page_url varchar [unique]
+  page_category varchar
+}
+
+Table fact_sessions {
+  session_id int [pk]
+  user_key int
+  source_key int
+  device_key int
+  date_key int
+  session_start timestamp
+  session_end timestamp
+  landing_page varchar
+  user_type varchar
+  hits int
+  duration_sec int
+  is_bounce int
+  reached_product int
+  reached_cart int
+  reached_checkout int
+  converted int
+}
+
+Table fact_pageviews {
+  hit_id int [pk]
+  session_id int
+  page_key int
+  date_key int
+  hit_time timestamp
+  event_type varchar
+}
+
+Ref: fact_sessions.user_key > dim_user.user_key
+Ref: fact_sessions.source_key > dim_source.source_key
+Ref: fact_sessions.device_key > dim_device.device_key
+Ref: fact_sessions.date_key > dim_date.date_key
+Ref: fact_pageviews.session_id > fact_sessions.session_id
+Ref: fact_pageviews.page_key > dim_page.page_key
+Ref: fact_pageviews.date_key > dim_date.date_key
